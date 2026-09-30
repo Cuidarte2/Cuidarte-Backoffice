@@ -57,7 +57,7 @@ const SearchIconWrapper = styled("div")(({ theme }) => ({
 
 const ClientesPage = () => {
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
-  const { clientes, clientesFiltradas, totalItems, fetchClientes, getClienteByTexto } = useClientes();
+  const { clientes, clientesFiltradas, totalItems, fetchClientes, getClienteByTexto,getClienteById } = useClientes();
   const { tiposPlanes, fetchTipoPlan } = useTipoPlan();
   const [clienteSeleccionado, setClienteSeleccionado] = useState<Cliente | null>(null);
   const [search, setSearch] = useState<string>("");
@@ -92,8 +92,11 @@ const ClientesPage = () => {
   const handleVolver = () => {
     setClienteSeleccionado(null);
   };
-  const verDetalle = (cliente: Cliente) => {
-    setClienteSeleccionado(cliente);
+  const verDetalle = async (cliente: Cliente) => {
+    const clienteEncontrado = await getClienteById(cliente.id);
+    if (clienteEncontrado && !Array.isArray(clienteEncontrado)) {
+      setClienteSeleccionado(clienteEncontrado);
+    }
   };
 
   const columns: GridColDef<Cliente>[] = [

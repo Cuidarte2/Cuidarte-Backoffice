@@ -13,7 +13,7 @@ interface StoreClienteState {
   loadedPages: Set<number>;
   fetchClientes: (page: number) => Promise<void>;
   addCliente: (cliente: Cliente) => void;
-  getClienteById: (id: number) => Cliente | undefined;
+  getClienteById: (id: number) =>Promise<Cliente | never[]>;
   getClienteByTexto: (valor: string) => Promise<Cliente[]>;
   setClienteHook: (cliente: Cliente | null) => void;
   update: (cliente: Cliente) => Promise<void>;
@@ -215,18 +215,40 @@ const useClientes = create<StoreClienteState>((set, get) => ({
       });
     }
   },
-  getClienteById: (id: number) => {
-    const pages = get().clientes;
-
-    for (const clientesPagina of Object.values(pages)) {
-      const cliente = clientesPagina.find((c) => c.id === id);
-      if (cliente) {
-        set({ cliente: cliente });
-        return cliente;
+  getClienteById: async (id: number) => {
+  try {
+      const token = getTokenFromStorage();
+      if (!token) throw new Error("Usuario no autenticado");
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_CUIDARTE_API_URL
+        }/Cliente/ObtenerPorId?id=${id}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            "x-api-key": process.env.NEXT_PUBLIC_CUIDARTE_API_KEY || "",
+            Authorization: `Bearer ${token}`,
+          },
+          redirect: "follow",
+        }
+      );
+      if (!response.ok) {
+           if (response.status === 401) {
+          clearSession();
+          throw new Error("Sesión expirada, vuelva a iniciar sesión");
+        }
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Error al obtener el cliente");
       }
+      const data = await response.json();
+      return data as Cliente;
+    } catch (err) {
+      set({
+        error: err instanceof Error ? err.message : "Error desconocido",
+        loading: false,
+      });
+      return [];
     }
-
-    return undefined;
   },
   getClienteByTexto: async (texto: string) => {
     try {

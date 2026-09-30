@@ -23,7 +23,7 @@ export default function ClienteForm() {
     direccion: string;
     telefono: string;
     celular: string;
-    responsablePagoId: number;
+    responsablePago: number;
     formaPago: string;
     observaciones: string;
     tipoPlanId: number;
@@ -38,7 +38,7 @@ export default function ClienteForm() {
     direccion: '',
     telefono: '',
     celular: '',
-    responsablePagoId: -1,
+    responsablePago: 0,
     formaPago: '',
     observaciones: '',
     tipoPlanId: 0,
@@ -55,7 +55,7 @@ export default function ClienteForm() {
     direccion: '',
     telefono: '',
     celular: '',
-    responsablePagoId: '',
+    responsablePago: '',
     formaPago: '',
     observaciones: '',
     tipoPlanId: '',
@@ -93,7 +93,7 @@ export default function ClienteForm() {
       direccion: form.direccion ? "" : "La dirección es requerida.",
       telefono: form.telefono ? "" : "El teléfono es requerido.",
       celular: form.celular ? "" : "El celular es requerido.",
-      responsablePagoId: "",
+      responsablePago: "",
       tipoPlanId: form.tipoPlanId ? "" : "El tipo de plan es requerido.",
       observaciones: form.observaciones ? "" : "Las observaciones son requeridas.",
       formaPago: form.formaPago ? "" : "La forma de pago es requerida.",
@@ -110,6 +110,7 @@ export default function ClienteForm() {
     if (!hasErrors) {
       try {
         form.fecha = new Date();
+        console.log("Submitting form:", form);
         await addCliente(form);
         setApiError(null);
 
@@ -219,9 +220,10 @@ export default function ClienteForm() {
           slotProps={{ textField: { fullWidth: true } }}
         />
      <ClienteSelect
-              value={form.responsablePagoId ?? null}
+              value={form.responsablePago ?? null}
+              label="Responsable de pago"
               onChange={(c) => {
-                setForm({ ...form, responsablePagoId: c?.id ?? 0 });
+                setForm({ ...form, responsablePago: c?.id ?? 0 });
               }}
               disabled={false}
             />

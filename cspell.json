@@ -1,0 +1,25 @@
+{
+  "version": "0.2",
+  "language": "es,es-ES,en",
+  "words": [
+    "Acompañantes",
+    "acompañantes",
+    "Cuidarte",
+    "cuidarte",
+    "hospitalarios",
+    "Montevideo",
+    "MUI",
+    "Nextjs",
+    "Turbopack",
+    "tailwindcss",
+    "Zustand",
+    "Fontsource"
+  ],
+  "ignorePaths": [
+    "node_modules",
+    ".git",
+    "dist",
+    ".next",
+    "coverage"
+  ]
+}

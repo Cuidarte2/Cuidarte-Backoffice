@@ -14,12 +14,12 @@ export interface Cliente {
   tipoPlanId: number;
   tipoPlan?: TipoPlan;
   ci: string;
-  responsablePagoId: number;
+  responsablePago: number;
   formaPago: string;
   observaciones: string;
   suscripcion?: Suscripcion;
   serviciosDisponibles?: Servicio[];
-  responsablePago?: Cliente;
+  responsablePagoCliente?: Cliente;
   clientesACargo?: Cliente[];
 }
 

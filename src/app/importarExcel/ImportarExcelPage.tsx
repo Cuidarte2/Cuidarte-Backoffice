@@ -41,7 +41,7 @@ export default function ExcelUpload() {
     return (
         <Paper elevation={3} sx={{ p: 3, maxWidth: 900, mx: 'auto' }}>
             <Stack spacing={2}>
-                <Typography variant="h5">Fondo de Portada</Typography>
+                <Typography variant="h5">Importar Excel</Typography>
 
                 <Button
                     component="label"

@@ -22,11 +22,15 @@ interface Props {
 }
 
 export default function ClienteDetalle({ cliente, onVolver }: Props) {
+    const [clienteSeleccionado, setClienteSeleccionado] = useState<Cliente | null>(null);
+  const [clienteRelacionado, setClienteRelacionado] = useState<Cliente | null>(null);
+
   const [editando, setEditando] = useState(false);
   const [formData, setFormData] = useState({ ...cliente });
-  const { update, remove, error } = useClientes();
+  const { update, remove,getClienteById ,error } = useClientes();
   const [apiError, setApiError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
   const { pagarMensualidad, fetchMensualidad } = useMensualidad();
   const { tiposPlanes, fetchTipoPlan } = useTipoPlan();
   const [mensualidades, setMensualidades] = useState<Mensualidad[] | null>(null);
@@ -44,6 +48,8 @@ export default function ClienteDetalle({ cliente, onVolver }: Props) {
 
   };
 
+  
+
   useEffect(() => {
     if (error) {
       setApiError(typeof error === 'string' ? error : 'Ocurrió un error inesperado');
@@ -58,12 +64,14 @@ export default function ClienteDetalle({ cliente, onVolver }: Props) {
   }, [tiposPlanes.length, fetchTipoPlan]);
   useEffect(() => {
     const fetchData = async () => {
-      if (cliente.suscripcion?.id) {
-        const result = await fetchMensualidad(cliente.suscripcion.id as number,cliente.id as number);
-        if (result != undefined) setMensualidades(result);      }
+      if (!cliente?.id || !cliente?.suscripcion?.id) return;
+
+      const result = await fetchMensualidad(cliente.suscripcion.id, cliente.id);
+      if (result !== undefined) setMensualidades(result);
     };
+
     fetchData();
-  }, [cliente.suscripcion?.id, fetchMensualidad]);
+  }, [cliente?.id, cliente?.suscripcion?.id, fetchMensualidad]);
 
   useEffect(() => {
     if (!formData.tipoPlan && formData.tipoPlanId && tiposPlanes.length) {
@@ -74,6 +82,27 @@ export default function ClienteDetalle({ cliente, onVolver }: Props) {
     }
   }, [formData.tipoPlan, formData.tipoPlanId, tiposPlanes]);
 
+  useEffect(() => {
+    if (!clienteSeleccionado) {
+      setClienteRelacionado(null);
+      return;
+    }
+
+    let cancelled = false;
+    const cargarCliente = async () => {
+      const resultado = await getClienteById(clienteSeleccionado.id);
+      if (!cancelled && !Array.isArray(resultado)) {
+        setClienteRelacionado(resultado);
+      }
+    };
+
+    cargarCliente();
+    return () => {
+      cancelled = true;
+    };
+  }, [clienteSeleccionado, getClienteById]);
+
+  
   const handleGuardar = () => {
     update(formData);
     setEditando(false);
@@ -108,6 +137,17 @@ export default function ClienteDetalle({ cliente, onVolver }: Props) {
     if (reason === 'clickaway') return;
     setOpen(false);
   };
+
+  if (clienteSeleccionado) {
+    if (!clienteRelacionado) return <Typography>Cargando cliente...</Typography>;
+
+    return (
+      <ClienteDetalle
+        cliente={clienteRelacionado}
+        onVolver={() => setClienteSeleccionado(null)}
+      />
+    );
+  }
 
   return (
     <Paper sx={{ width: '100%', minHeight: '100vh', p: 4 }} elevation={3}>
@@ -187,12 +227,13 @@ export default function ClienteDetalle({ cliente, onVolver }: Props) {
           disabled={!editando}
         />
               <ClienteSelect
-                value={formData.responsablePagoId ?? 0}
+                value={formData.responsablePago ?? 0}
+                label="Responsable de pago"
                 onChange={(c) =>
                   setFormData((prev) => ({
                     ...prev,
                     ...(c ? { cliente: c } : {}),
-                    responsablePagoId: c?.id ?? 0,
+                    responsablePago: c?.id ?? 0,
                   }))
       
       
@@ -240,7 +281,10 @@ export default function ClienteDetalle({ cliente, onVolver }: Props) {
             Cargando plan del cliente...
           </Typography>
         )}
-         <ClienteRelacionesCards cliente={formData} />
+        <ClienteRelacionesCards
+          cliente={formData}
+          onSelectCliente={setClienteSeleccionado}
+        />
 
 
         <TextField

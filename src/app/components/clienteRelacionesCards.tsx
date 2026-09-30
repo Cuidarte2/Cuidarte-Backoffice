@@ -10,6 +10,7 @@ import {
   List,
   ListItem,
   ListItemAvatar,
+  ListItemButton,
   ListItemText,
   Stack,
   Typography,
@@ -32,10 +33,11 @@ function iniciales(c: Cliente) {
  
 interface ClienteRelacionesProps {
   cliente: Cliente;
+  onSelectCliente: (cliente: Cliente) => void;
 }
  
-export default function ClienteRelacionesCards({ cliente }: ClienteRelacionesProps) {
-  const tieneResponsable = !!cliente.responsablePago;
+export default function ClienteRelacionesCards({ cliente, onSelectCliente }: ClienteRelacionesProps) {
+  const tieneResponsable = !!cliente.responsablePagoCliente;
   const tieneACargo = !!cliente.clientesACargo && cliente.clientesACargo.length > 0;
  
   if (!tieneResponsable && !tieneACargo) return null;
@@ -52,20 +54,25 @@ export default function ClienteRelacionesCards({ cliente }: ClienteRelacionesPro
               </Typography>
             </Stack>
             <Divider sx={{ mb: 1.5 }} />
-            <Stack direction="row" spacing={2} alignItems="center">
-              <Avatar sx={{ bgcolor: "primary.main" }}>
-                {iniciales(cliente.responsablePago!)}
-              </Avatar>
-              <Box>
-                <Typography variant="body1">
-                  {nombreCompleto(cliente.responsablePago!)}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  CI: {cliente.responsablePago!.ci} · Tel:{" "}
-                  {cliente.responsablePago!.telefono}
-                </Typography>
-              </Box>
-            </Stack>
+            <ListItemButton
+              onClick={() => onSelectCliente(cliente.responsablePagoCliente!)}
+              sx={{ borderRadius: 1, px: 0 }}
+            >
+              <Stack direction="row" spacing={2} alignItems="center">
+                <Avatar sx={{ bgcolor: "primary.main" }}>
+                  {iniciales(cliente.responsablePagoCliente!)}
+                </Avatar>
+                <Box>
+                  <Typography variant="body1">
+                    {nombreCompleto(cliente.responsablePagoCliente!)}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    CI: {cliente.responsablePagoCliente!.ci} · Tel:{" "}
+                    {cliente.responsablePagoCliente!.telefono}
+                  </Typography>
+                </Box>
+              </Stack>
+            </ListItemButton>
           </CardContent>
         </Card>
       )}
@@ -95,7 +102,8 @@ export default function ClienteRelacionesCards({ cliente }: ClienteRelacionesPro
             <Divider sx={{ mb: 1 }} />
             <List dense disablePadding>
               {cliente.clientesACargo!.map((dependiente) => (
-                <ListItem key={dependiente.id} disableGutters>
+                <ListItem key={dependiente.id} disablePadding>
+                  <ListItemButton onClick={() => onSelectCliente(dependiente)}>
                   <ListItemAvatar>
                     <Avatar sx={{ width: 32, height: 32, fontSize: 14 }}>
                       {iniciales(dependiente)}
@@ -105,6 +113,7 @@ export default function ClienteRelacionesCards({ cliente }: ClienteRelacionesPro
                     primary={nombreCompleto(dependiente)}
                     secondary={`CI: ${dependiente.ci} · Tel: ${dependiente.telefono}`}
                   />
+                  </ListItemButton>
                 </ListItem>
               ))}
             </List>

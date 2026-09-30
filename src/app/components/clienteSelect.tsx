@@ -8,9 +8,10 @@ interface Props {
     value: number | null;
     onChange: (cliente: Cliente | null) => void;
     disabled?: boolean;
+    label?: string;
 }
 
-export default function ClienteSelect({ value, onChange, disabled }: Props) {
+export default function ClienteSelect({ value, label, onChange, disabled }: Props) {
     const [clienteSeleccionado, setClienteSeleccionado] = useState<Cliente | null>(null);
     const [inputValue, setInputValue] = useState('');
     const [clientesOptions, setClientesOptions] = useState<Cliente[]>([]);
@@ -24,11 +25,17 @@ export default function ClienteSelect({ value, onChange, disabled }: Props) {
             return;
         }
 
-        const cliente = getClienteById(value);
-        if (cliente) {
+        let active = true;
+        (async () => {
+            if(value != 0){
+            const cliente = await getClienteById(value);
+            if (!active || !cliente || Array.isArray(cliente)) return;
+
             setClienteSeleccionado(cliente);
             setInputValue(`${cliente.nombre} ${cliente.apellido}`);
-        }
+            }
+        })();
+        return () => { active = false; };
     }, [value, getClienteById]);
 
     useEffect(() => {
@@ -69,7 +76,7 @@ export default function ClienteSelect({ value, onChange, disabled }: Props) {
                     setInputValue(newText);
                 }}
                 renderInput={(params) => (
-                    <TextField {...params} label="Cliente" variant="standard" />
+                    <TextField {...params} label={label ?? "Cliente"}  variant="standard" />
                 )}
             />
         </FormControl>
