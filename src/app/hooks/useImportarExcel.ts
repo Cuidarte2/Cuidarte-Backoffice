@@ -33,7 +33,7 @@ const useExcelImport = create<StoreExcelImportState>((set) => ({
       const formData = new FormData();
       formData.append("file", file);
 
-      const response = await fetch(`${API_BASE}/Excel/Importar`, {
+      const response = await fetch(`${API_BASE}/Mensualidad/PagarExcel`, {
         method: "POST",
         headers: {
           "x-api-key": API_KEY,
@@ -52,14 +52,17 @@ const useExcelImport = create<StoreExcelImportState>((set) => ({
         const errorData = await response.json().catch(() => ({}));
         throw new Error(errorData.message || `Error ${response.status}`);
       }
+    const blob = await response.blob();
+const url = window.URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url;
+a.download = `reporte-importacion-${new Date().toISOString().slice(0, 10)}.csv`;
+document.body.appendChild(a);
+a.click();
+a.remove();
+window.URL.revokeObjectURL(url);
 
-      const result: ExcelImportResult = await response.json();
-
-      set({
-        data: result.data,
-        rowCount: result.rows,
-        loading: false,
-      });
+set({ loading: false });
     } catch (err) {
       set({
         error: err instanceof Error ? err.message : "Error desconocido",
