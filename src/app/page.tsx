@@ -2,6 +2,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { Accordion, AccordionDetails, AccordionSummary, Box, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Paper, Typography, useMediaQuery } from "@mui/material";
 import AssignmentIcon from "@mui/icons-material/Assignment";
+//icons
 import GroupIcon from '@mui/icons-material/Group';
 import PersonIcon from "@mui/icons-material/Person";
 import LogoutIcon from "@mui/icons-material/Logout";
@@ -23,6 +24,7 @@ import { useRouter } from "next/navigation";
 import { getTokenFromStorage } from "@/app/utils/auth";
 import useUsersStore from "@/app/hooks/useUsersStore";
 import FondoPortadaPage from "./fondoPortada/FondoPortadaPage";
+import BotonNotificaciones from "./components/botonNotificaciones";
 export default function BackofficePage() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -38,12 +40,6 @@ export default function BackofficePage() {
       setLoading(false);
     }
   }, [router]);
-
-  useEffect(() => {
-  if (window.location.pathname.startsWith('/BackOffice')) {
-    navigator.serviceWorker.register('/sw.js', { scope: '/backoffice/' });
-  }
-}, []);
 
   const handleLogout = useCallback(() => {
     logout();
@@ -89,34 +85,41 @@ useEffect(() => {
           "Empresa",
           "Fondo Portada",
           "Importar Excel",
+          "Activar notificaciones",
           "Logout",
         ].map((item) => (
-          <ListItem key={item} disablePadding>
-            <ListItemButton onClick={() => setSelectedMenu(item)}>
-              <ListItemIcon>
-                {item === "Tareas" ? (
-                  <AssignmentIcon />
-                ) : item === "Clientes" ? (
-                  <PersonIcon />
-                ) : item === "TipoServicio" ? (
-                  <SupportAgentIcon />
-                ) : item === "Equipo" ? (
-                  <GroupIcon />
-                ) : item === "TipoPlan" ? (
-                  <DashboardIcon />
-                ) : item === "Empresa" ? (
-                  <ApartmentIcon />
-                ) : item === "Fondo Portada" ? (
-                  <PhotoSizeSelectActualIcon />
-                ) : item === "Importar Excel" ? (
-                  <FileOpenIcon />
-                ) :(
-                  <LogoutIcon />
-                )}
-              </ListItemIcon>
-              <ListItemText primary={item} />
-            </ListItemButton>
-          </ListItem>
+          item === "Activar notificaciones" ? (
+            <ListItem key={item} disablePadding>
+              <BotonNotificaciones />
+            </ListItem>
+          ) : (
+            <ListItem key={item} disablePadding>
+              <ListItemButton onClick={() => setSelectedMenu(item)}>
+                <ListItemIcon>
+                  {item === "Tareas" ? (
+                    <AssignmentIcon />
+                  ) : item === "Clientes" ? (
+                    <PersonIcon />
+                  ) : item === "TipoServicio" ? (
+                    <SupportAgentIcon />
+                  ) : item === "Equipo" ? (
+                    <GroupIcon />
+                  ) : item === "TipoPlan" ? (
+                    <DashboardIcon />
+                  ) : item === "Empresa" ? (
+                    <ApartmentIcon />
+                  ) : item === "Fondo Portada" ? (
+                    <PhotoSizeSelectActualIcon />
+                  ) : item === "Importar Excel" ? (
+                    <FileOpenIcon />
+                  ) : (
+                    <LogoutIcon />
+                  )}
+                </ListItemIcon>
+                <ListItemText primary={item} />
+              </ListItemButton>
+            </ListItem>
+          )
         ))}
       </List>
     </AccordionDetails>
@@ -131,33 +134,39 @@ useEffect(() => {
           }}
         >
           <List>
-            {['Tareas', 'Clientes', 'Equipo', 'TipoPlan', 'TipoServicio','Empresa', 'Fondo Portada', 'Importar Excel', 'Logout'].map((item) => (
-              <ListItem key={item} disablePadding>
-                <ListItemButton onClick={() => setSelectedMenu(item)}>
-                  <ListItemIcon>
-                    {item === 'Tareas' ? (
-                      <AssignmentIcon />
-                    ) : item === 'Clientes' ? (
-                      <PersonIcon />
-                    ) : item === 'TipoServicio' ? (
-                      <SupportAgentIcon />
-                    ) : item === 'Equipo' ? (
-                      <GroupIcon />
-                    ) : item === 'TipoPlan' ? (
-                      <DashboardIcon />
-                    ) : item === 'Empresa' ? (
-                      <ApartmentIcon />
-                    ) : item === 'Fondo Portada' ? (
-                      <PhotoSizeSelectActualIcon />
-                    ) : item === 'Importar Excel' ? (
-                      <FileOpenIcon />
-                    ) : (
-                      <LogoutIcon />
-                    )}
-                  </ListItemIcon>
-                  <ListItemText primary={item} />
-                </ListItemButton>
-              </ListItem>
+            {['Tareas', 'Clientes', 'Equipo', 'TipoPlan', 'TipoServicio','Empresa', 'Fondo Portada', 'Importar Excel','Activar notificaciones', 'Logout'].map((item) => (
+              item === 'Activar notificaciones' ? (
+                <ListItem key={item} disablePadding>
+                  <BotonNotificaciones />
+                </ListItem>
+              ) : (
+                <ListItem key={item} disablePadding>
+                  <ListItemButton onClick={() => setSelectedMenu(item)}>
+                    <ListItemIcon>
+                      {item === 'Tareas' ? (
+                        <AssignmentIcon />
+                      ) : item === 'Clientes' ? (
+                        <PersonIcon />
+                      ) : item === 'TipoServicio' ? (
+                        <SupportAgentIcon />
+                      ) : item === 'Equipo' ? (
+                        <GroupIcon />
+                      ) : item === 'TipoPlan' ? (
+                        <DashboardIcon />
+                      ) : item === 'Empresa' ? (
+                        <ApartmentIcon />
+                      ) : item === 'Fondo Portada' ? (
+                        <PhotoSizeSelectActualIcon />
+                      ) : item === 'Importar Excel' ? (
+                        <FileOpenIcon />
+                      ) : (
+                        <LogoutIcon />
+                      )}
+                    </ListItemIcon>
+                    <ListItemText primary={item} />
+                  </ListItemButton>
+                </ListItem>
+              )
             ))}
           </List>
         </Paper>
