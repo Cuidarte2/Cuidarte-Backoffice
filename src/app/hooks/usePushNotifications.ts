@@ -95,22 +95,49 @@ const usePushNotifications = create<StorePushState>((set) => ({
     }
   },
 
-  desuscribir: async () => {
-    set({ loading: true, error: null });
-    try {
-      const reg = await navigator.serviceWorker.getRegistration("/sw.js");
-      const sub = await reg?.pushManager.getSubscription();
-      await sub?.unsubscribe();
-      set({ activo: false, loading: false });
-      return true;
-    } catch (err) {
-      set({
-        error: err instanceof Error ? err.message : "Error desconocido",
-        loading: false,
-      });
-      return false;
+desuscribir: async () => {
+  set({ loading: true, error: null });
+  try {
+    const reg = await navigator.serviceWorker.getRegistration("/sw.js");
+    const sub = await reg?.pushManager.getSubscription();
+
+    if (sub) {
+      const endpoint = sub.endpoint;
+
+      const token = getTokenFromStorage();
+      if (token) {
+        try {
+          await fetch(
+           `${process.env.NEXT_PUBLIC_CUIDARTE_API_URL}/Push/Unsubscribe`,
+            {
+              method: "DELETE",
+              headers: {
+                "Content-Type": "application/json",
+                "x-api-key": process.env.NEXT_PUBLIC_CUIDARTE_API_KEY || "",
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({ endpoint }),
+            }
+          );
+        } catch {
+          // la API limpiará la fila luego con el 410/404
+        }
+      }
+
+      // 2. Quitar la suscripción del navegador
+      await sub.unsubscribe();
     }
-  },
+
+    set({ activo: false, loading: false });
+    return true;
+  } catch (err) {
+    set({
+      error: err instanceof Error ? err.message : "Error desconocido",
+      loading: false,
+    });
+    return false;
+  }
+},
 }));
 
 export default usePushNotifications; 
