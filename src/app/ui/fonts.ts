@@ -2,5 +2,5 @@ import { Montserrat } from 'next/font/google';
 
 export const montserrat = Montserrat({
   subsets: ['latin'],
-  weight: ['700', '700'], 
+  weight: ['400', '500', '600', '700'],
 });

@@ -7,8 +7,8 @@ export interface Suscripcion {
   cliente?: Cliente;
   responsable?: Usuario;
   responsableId?: number;
-  fechaInicioMensualidad?: Date;
-  fechaFinMensualidad?: Date;
+  fechaInicio?: Date;
+  fechaFin?: Date;
   descripcion?: string;
 }
 

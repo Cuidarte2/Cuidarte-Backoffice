@@ -19,7 +19,7 @@ export default function TipoServicioSelect({ value, onChange }: Props) {
         <FormControl fullWidth>
             <InputLabel>Tipo de servicio</InputLabel>
             <Select
-                value={value}
+                value={tiposServicios.some((tipo) => tipo.id === value) ? value : ""}
                 label="Tipo de servicio"
                 onChange={(e) => onChange(Number(e.target.value))}
             >

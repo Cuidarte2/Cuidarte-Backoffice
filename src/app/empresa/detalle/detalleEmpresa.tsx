@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Paper, Typography, Button, TextField, Stack, Snackbar, Alert } from '@mui/material';
+import { Paper, Typography, Button, TextField, Stack } from '@mui/material';
 import ConfirmButton from '@/app/components/confirmButton';
 import TipoPlanSelect from '@/app/components/tipoPlanSelect';
 import useTipoPlan from '@/app/hooks/useTipoPlan';
@@ -20,10 +20,19 @@ interface Props {
 
 export default function EmpresaDetalle({ empresa, onVolver }: Props) {
   const [editando, setEditando] = useState(false);
-  const [formData, setFormData] = useState({ ...empresa });
-  const { update, remove, error } = useEmpresas();
-    const [apiError, setApiError] = useState<string | null>(null);
-  const [open, setOpen] = useState(false);
+  const [formData, setFormData] = useState<Empresa>(() => ({
+    ...empresa,
+    tipoPlanIds: empresa.tipoPlanIds?.length
+      ? empresa.tipoPlanIds
+      : empresa.TipoPlanes?.length
+        ? empresa.TipoPlanes
+            .map((plan) => plan.id)
+            .filter((id): id is number => id !== undefined)
+        : empresa.tipoPlanId
+          ? [empresa.tipoPlanId]
+          : [],
+  }));
+  const { update, remove, addPlan, removePlan } = useEmpresas();
   const { pagarMensualidadEmpresa } = useMensualidad();
   const { tiposPlanes, fetchTipoPlan } = useTipoPlan();
   const { fetchMensualidad } = useMensualidad();
@@ -31,19 +40,6 @@ export default function EmpresaDetalle({ empresa, onVolver }: Props) {
   const handleChange = (field: keyof typeof formData) => (event: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [field]: event.target.value });
   };
-
-  const handleClose = (_event?: React.SyntheticEvent | Event, reason?: string) => {
-    if (reason === 'clickaway') return;
-    setOpen(false);
-  };
-
-  useEffect(() => {
-    if (error) {
-      setApiError(typeof error === 'string' ? error : 'Ocurrió un error inesperado');
-      setOpen(true);
-
-    }
-  }, [error]);
 
   useEffect(() => {
     if (tiposPlanes.length === 0) {
@@ -66,23 +62,53 @@ export default function EmpresaDetalle({ empresa, onVolver }: Props) {
   }, [empresa.suscripcion?.id, fetchMensualidad]);
 
 
-  useEffect(() => {
-    if (!formData.Plan && formData.Plan && tiposPlanes.length) {
-      const plan = tiposPlanes.find(p => p.id === formData.Plan);
-      if (plan) {
-        setFormData((prev) => ({ ...prev, tipoPlan: plan }));
-      }
-    }
-  }, [formData.Plan, formData.tipoPlanId, tiposPlanes]);
+  const handleGuardar = async () => {
+    try {
+      const planesActuales = formData.tipoPlanIds ?? [];
+      const planesOriginales = empresa.tipoPlanIds?.length
+        ? empresa.tipoPlanIds
+        : empresa.TipoPlanes?.length
+          ? empresa.TipoPlanes
+              .map((plan) => plan.id)
+              .filter((id): id is number => id !== undefined)
+          : empresa.tipoPlanId
+            ? [empresa.tipoPlanId]
+            : [];
+      const planesAgregar = planesActuales.filter(
+        (planId) => !planesOriginales.includes(planId)
+      );
+      const planesQuitar = planesOriginales.filter(
+        (planId) => !planesActuales.includes(planId)
+      );
 
-  const handleGuardar = () => {
-    update(formData);
-    setEditando(false);
+      await update({
+        id: empresa.id,
+        nombre: formData.nombre,
+        telefonoContacto: formData.telefonoContacto,
+        TipoPlanes: tiposPlanes.filter((plan) =>
+          planesOriginales.includes(plan.id ?? -1)
+        ),
+      });
+      await Promise.all([
+        ...planesAgregar.map((planId) => {
+          const plan = tiposPlanes.find((tipoPlan) => tipoPlan.id === planId);
+          return plan ? addPlan(empresa.id, plan) : Promise.resolve();
+        }),
+        ...planesQuitar.map((planId) => removePlan(empresa.id, planId)),
+      ]);
+      setEditando(false);
+    } catch {
+      return;
+    }
   };
 
-  const onEliminar = (id: number) => {
-    remove(id);
-    onVolver();
+  const onEliminar = async (id: number) => {
+    try {
+      await remove(id);
+      onVolver();
+    } catch {
+      return;
+    }
   }
   const columns: GridColDef<Mensualidad>[] = [
       {
@@ -104,7 +130,16 @@ export default function EmpresaDetalle({ empresa, onVolver }: Props) {
       headerName: 'Monto',
       width: 150,
       renderCell: () => {
-        return <span>{tiposPlanes.find((tipo) => tipo.id === empresa.tipoPlanId)?.precio ?? '—'}</span>;
+        const planIds = empresa.tipoPlanIds?.length
+          ? empresa.tipoPlanIds
+          : empresa.tipoPlanId
+            ? [empresa.tipoPlanId]
+            : [];
+        const precio = planIds.reduce((total, id) => {
+          const plan = tiposPlanes.find((tipo) => tipo.id === id);
+          return total + (plan?.precio ?? 0);
+        }, 0);
+        return <span>{planIds.length ? precio : '—'}</span>;
       }
     },
       {
@@ -117,11 +152,6 @@ export default function EmpresaDetalle({ empresa, onVolver }: Props) {
     ];
   return (
     <Paper sx={{ width: '100%', height: '100vh', p: 4 }} elevation={3}>
-       <Snackbar open={open} autoHideDuration={6000} onClose={handleClose}>
-              <Alert onClose={handleClose} severity="error" sx={{ width: '100%' }}>
-                {apiError}
-              </Alert>
-            </Snackbar>
       <Stack direction="row" spacing={2} mb={2}>
         <Button variant="contained" color="primary" onClick={onVolver}>
           Volver
@@ -148,14 +178,20 @@ export default function EmpresaDetalle({ empresa, onVolver }: Props) {
           fullWidth
           disabled={!editando}
         />
-        {formData.tipoPlanId && tiposPlanes.length ? (
+        {tiposPlanes.length ? (
           <TipoPlanSelect
-            value={formData.tipoPlanId}
-            onChange={(plan) => {
+            multiple
+            value={formData.tipoPlanIds ?? []}
+            onChange={(planes) => {
               setFormData({
                 ...formData,
-                Plan: plan,
-                tipoPlanId: plan.id ?? 0
+                Plan: planes[0],
+                Planes: planes,
+                TipoPlanes: planes,
+                tipoPlanId: planes[0]?.id,
+                tipoPlanIds: planes
+                  .map((plan) => plan.id)
+                  .filter((id): id is number => id !== undefined),
               });
             }}
             disabled={!editando}

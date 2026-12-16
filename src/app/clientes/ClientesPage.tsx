@@ -14,12 +14,15 @@ import {
   styled,
   alpha,
   Pagination,
+  Alert,
+  CircularProgress,
 } from '@mui/material';
 import ClienteForm from './agregar/agregarCliente';
 import ClienteDetalle from './detalle/detalleCliente';
 import { useEffect } from 'react';
 import useTipoPlan from '@/app/hooks/useTipoPlan';
 import useClientes from '@/app/hooks/useClientes';
+import useMensualidad from '@/app/hooks/useMensualidad';
 import SearchIcon from "@mui/icons-material/Search";
 
 
@@ -58,6 +61,7 @@ const SearchIconWrapper = styled("div")(({ theme }) => ({
 const ClientesPage = () => {
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const { clientes, clientesFiltradas, totalItems, fetchClientes, getClienteByTexto,getClienteById } = useClientes();
+  const { exportarMensualidadesVencidas, exportandoVencidas, error } = useMensualidad();
   const { tiposPlanes, fetchTipoPlan } = useTipoPlan();
   const [clienteSeleccionado, setClienteSeleccionado] = useState<Cliente | null>(null);
   const [search, setSearch] = useState<string>("");
@@ -192,10 +196,22 @@ const ClientesPage = () => {
           </Box>
           <Stack direction="row" alignItems="center" justifyContent="space-between">
             <Typography variant="h4">Lista de clientes</Typography>
-            <Button variant="contained" onClick={toggleFormulario}>
-              {mostrarFormulario ? 'Ocultar formulario' : 'Agregar cliente'}
-            </Button>
+            <Stack direction="row" spacing={1}>
+              <Button
+                variant="outlined"
+                onClick={exportarMensualidadesVencidas}
+                disabled={exportandoVencidas}
+                startIcon={exportandoVencidas ? <CircularProgress size={18} /> : undefined}
+              >
+                {exportandoVencidas ? 'Descargando...' : 'Exportar mensualidades vencidas'}
+              </Button>
+              <Button variant="contained" onClick={toggleFormulario}>
+                {mostrarFormulario ? 'Ocultar formulario' : 'Agregar cliente'}
+              </Button>
+            </Stack>
           </Stack>
+
+          {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
 
           <Collapse in={mostrarFormulario}>
             <Paper sx={{ mt: 2, p: 2 }}>

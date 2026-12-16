@@ -14,6 +14,7 @@ import useMensualidad from '@/app/hooks/useMensualidad';
 import { Mensualidad, MensualidadEstado } from '@/app/types/suscripcion';
 import { DataGrid, GridColDef, GridValueGetter } from '@mui/x-data-grid';
 import ClienteSelect from '@/app/components/clienteSelect';
+import EstadoSuscripcion from '@/app/components/estadoSuscripcion';
 
 interface Props {
   cliente: Cliente;
@@ -91,17 +92,17 @@ export default function ClienteDetalle({ cliente, onVolver }: Props) {
     let cancelled = false;
     const cargarCliente = async () => {
       const resultado = await getClienteById(clienteSeleccionado.id);
+
       if (!cancelled && !Array.isArray(resultado)) {
         setClienteRelacionado(resultado);
+
       }
     };
-
     cargarCliente();
     return () => {
       cancelled = true;
     };
   }, [clienteSeleccionado, getClienteById]);
-
   
   const handleGuardar = () => {
     update(formData);
@@ -148,7 +149,7 @@ export default function ClienteDetalle({ cliente, onVolver }: Props) {
       />
     );
   }
-
+console.log('formData.suscripcion?.fechaFinMensualidad:', formData.suscripcion);
   return (
     <Paper sx={{ width: '100%', minHeight: '100vh', p: 4 }} elevation={3}>
       <Snackbar open={open} autoHideDuration={6000} onClose={handleClose}>
@@ -166,6 +167,7 @@ export default function ClienteDetalle({ cliente, onVolver }: Props) {
       <Typography variant="h4" gutterBottom>
         Detalle de cliente
       </Typography>
+      <EstadoSuscripcion fechaFin={formData.suscripcion?.fechaFin} />
       <Stack spacing={2}>
         <TextField
           label="Nombre"

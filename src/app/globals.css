@@ -20,13 +20,14 @@ body {
   max-width: 100vw;
 	height: 100%;
   overflow-x: hidden;
-  font-size: larger;
+  font-size: 16px;
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: Roboto;
+  font-family: Montserrat, Arial, sans-serif;
+  font-weight: 500;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -47,6 +48,38 @@ form{
   padding: 20px;
   border-radius: 5px;
   
+}
+
+button,
+input,
+textarea,
+select {
+  font-size: 1rem;
+}
+
+.MuiTypography-body2,
+.MuiFormHelperText-root,
+.MuiTableCell-root,
+.MuiDataGrid-cell {
+  color: #405766;
+  font-weight: 600;
+}
+
+.MuiDataGrid-root {
+  color: #172b3a;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.MuiDataGrid-columnHeader {
+  color: #172b3a;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+body .MuiDataGrid-root .MuiDataGrid-columnHeaderTitle,
+body .MuiTableHead .MuiTableCell-root {
+  font-weight: 700;
 }
 
 .nav-lateral{

@@ -17,18 +17,79 @@ const theme = createTheme({
       paper: "white",
     },
     text: {
-      primary: "#2B2B2B", // texto oscuro
+      primary: "#172B3A",
+      secondary: "#405766",
+    },
+  },
+  typography: {
+    fontFamily: "Montserrat, Arial, sans-serif",
+    fontSize: 16,
+    button: {
+      fontWeight: 700,
+      textTransform: "none",
+    },
+    h4: {
+      fontWeight: 700,
+      color: "#172B3A",
+    },
+    h5: {
+      fontWeight: 700,
+      color: "#172B3A",
+    },
+    h6: {
+      fontWeight: 700,
+      color: "#172B3A",
     },
   },
   components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        body: {
+          fontSize: "1rem",
+          fontWeight: 500,
+        },
+      },
+    },
+    MuiListItemText: {
+      styleOverrides: {
+        primary: {
+          color: "#172B3A",
+          fontWeight: 700,
+          fontSize: "1rem",
+        },
+      },
+    },
+    MuiListItemIcon: {
+      styleOverrides: {
+        root: {
+          color: "#053b5e",
+          minWidth: 40,
+        },
+      },
+    },
+    MuiInputLabel: {
+      styleOverrides: {
+        root: {
+          color: "#405766",
+          fontWeight: 600,
+        },
+      },
+    },
     MuiOutlinedInput: {
       styleOverrides: {
-        notchedOutline: {
-          borderColor: "#5C3B23",
-        },
         root: {
+          backgroundColor: "#FFFFFF",
+          color: "#172B3A",
+          fontWeight: 500,
+          "& .MuiOutlinedInput-notchedOutline": {
+            borderColor: "#405766",
+            borderWidth: 2,
+          },
+          "&:hover .MuiOutlinedInput-notchedOutline": {
+            borderColor: "#053b5e",
+          },
           "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-            borderColor: "#8B5E3C",
+            borderColor: "#053b5e",
           },
         },
       },
@@ -37,7 +98,7 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           "&.Mui-focused:after": {
-            borderBottom: "2px solidrgb(60, 134, 139)",
+            borderBottom: "2px solid rgb(60, 134, 139)",
           },
         },
       },

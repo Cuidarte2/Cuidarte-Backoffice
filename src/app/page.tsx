@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState, useCallback } from "react";
-import { Accordion, AccordionDetails, AccordionSummary, Box, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Paper, Typography, useMediaQuery } from "@mui/material";
+import { Accordion, AccordionDetails, AccordionSummary, Alert, Box, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Paper, Snackbar, Typography, useMediaQuery } from "@mui/material";
 import AssignmentIcon from "@mui/icons-material/Assignment";
 //icons
 import GroupIcon from '@mui/icons-material/Group';
@@ -25,6 +25,7 @@ import { getTokenFromStorage } from "@/app/utils/auth";
 import useUsersStore from "@/app/hooks/useUsersStore";
 import FondoPortadaPage from "./fondoPortada/FondoPortadaPage";
 import BotonNotificaciones from "./components/botonNotificaciones";
+import useEmpresas from "./hooks/useEmpresas";
 export default function BackofficePage() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -32,6 +33,7 @@ export default function BackofficePage() {
   const [selectedMenu, setSelectedMenu] = useState("Tareas");
   const [loading, setLoading] = useState(true);
   const { logout } = useUsersStore();
+  const { error: empresasError, clearError: clearEmpresasError } = useEmpresas();
   useEffect(() => {
       const token = getTokenFromStorage();
     if (!token) {
@@ -125,15 +127,15 @@ useEffect(() => {
     </AccordionDetails>
   </Accordion>
 ) : (
-  <Paper sx={{ width: 250, height: "100vh" }}>
+  <Paper
+    elevation={0}
+    sx={{
+      width: 250,
+      height: "100vh",
+      bgcolor: '#b2cbdd',
+    }}
+  >
     <List>
-         <Paper
-          sx={{
-            width: '100%',
-            height: isMobile ? 'auto' : '100vh',
-          }}
-        >
-          <List>
             {['Tareas', 'Clientes', 'Equipo', 'TipoPlan', 'TipoServicio','Empresa', 'Fondo Portada', 'Importar Excel','Activar notificaciones', 'Logout'].map((item) => (
               item === 'Activar notificaciones' ? (
                 <ListItem key={item} disablePadding>
@@ -141,7 +143,19 @@ useEffect(() => {
                 </ListItem>
               ) : (
                 <ListItem key={item} disablePadding>
-                  <ListItemButton onClick={() => setSelectedMenu(item)}>
+                  <ListItemButton
+                    onClick={() => setSelectedMenu(item)}
+                    selected={selectedMenu === item}
+                    sx={{
+                      minHeight: 48,
+                      '&.Mui-selected': {
+                        bgcolor: '#dbe9f3',
+                      },
+                      '&.Mui-selected:hover': {
+                        bgcolor: '#dbe9f3',
+                      },
+                    }}
+                  >
                     <ListItemIcon>
                       {item === 'Tareas' ? (
                         <AssignmentIcon />
@@ -168,8 +182,6 @@ useEffect(() => {
                 </ListItem>
               )
             ))}
-          </List>
-        </Paper>
     </List>
   </Paper>
 )}
@@ -194,6 +206,20 @@ useEffect(() => {
           <Typography variant="h4">Cerrando sesión...</Typography>
         )}
       </Box>
+      <Snackbar
+        open={Boolean(empresasError)}
+        autoHideDuration={6000}
+        onClose={clearEmpresasError}
+        anchorOrigin={{ vertical: "top", horizontal: "center" }}
+      >
+        <Alert
+          severity="error"
+          onClose={clearEmpresasError}
+          sx={{ width: "100%" }}
+        >
+          {empresasError}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 };

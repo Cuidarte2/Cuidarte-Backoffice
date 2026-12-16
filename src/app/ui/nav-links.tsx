@@ -35,7 +35,7 @@ export default function Header() {
     <AppBar position="static" color="default" elevation={0}>
       <Toolbar sx={{ display: "flex", justifyContent: "space-between" }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-          <Image src="/cuidarte-logo.png" alt="Logo" width={48} height={48} />
+          <Image src="/cuidarte-logo.png" alt="Logo" width={48} height={48} loading="eager" />
         </Box>
 
         {/* Links */}

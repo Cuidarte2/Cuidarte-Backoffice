@@ -3,28 +3,33 @@ import React, { useState } from 'react';
 import { TextField, Button, Box, Snackbar, Typography } from '@mui/material';
 import TipoPlanSelect from '@/app/components/tipoPlanSelect';
 import useEmpresas from '@/app/hooks/useEmpresas';
+import { TipoPlan } from '@/app/types/tipoPlan';
 
 export default function EmpresaForm() {
   const { addEmpresa } = useEmpresas();
 
   const [apiError, setApiError] = useState<string | null>(null);
   const [form, setForm] = useState<{
-    id: number
+    id: number;
     nombre: string;
     telefonoContacto: string;
     tipoPlanId: number;
+    tipoPlanIds: number[];
+    TipoPlanes: TipoPlan[];
   }>({
     id: 0,
     nombre: '',
     telefonoContacto: '',
     tipoPlanId: 0,
+    tipoPlanIds: [],
+    TipoPlanes: [],
   });
 
 
   const [errors, setErrors] = useState({
     nombre: '',
     telefonoContacto: '',
-    tipoPlanId: '',
+    tipoPlanIds: '',
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -42,7 +47,7 @@ export default function EmpresaForm() {
     const newErrors = {
       nombre: form.nombre ? "" : "El nombre es requerido.",
       telefonoContacto: form.telefonoContacto ? "" : "El teléfono es requerido.",
-      tipoPlanId: form.tipoPlanId ? "" : "El tipo de plan es requerido.",
+      tipoPlanIds: form.tipoPlanIds.length ? "" : "Seleccione al menos un plan.",
     }
     setErrors(newErrors);
     const hasErrors = Object.values(newErrors).some((e) => e);
@@ -100,9 +105,20 @@ export default function EmpresaForm() {
           helperText={errors.telefonoContacto}
         />
         <TipoPlanSelect
-          value={form.tipoPlanId ?? 0}
-          onChange={(plan) => setForm({ ...form, tipoPlanId: plan.id ?? 0 })}
+          multiple
+          value={form.tipoPlanIds}
+          onChange={(planes) => setForm({
+            ...form,
+            tipoPlanId: planes[0]?.id ?? 0,
+            tipoPlanIds: planes
+              .map((plan) => plan.id)
+              .filter((id): id is number => id !== undefined),
+            TipoPlanes: planes,
+          })}
         />
+        {errors.tipoPlanIds && (
+          <Typography color="error" variant="caption">{errors.tipoPlanIds}</Typography>
+        )}
         <Button type="submit" variant="contained">Guardar Empresa</Button>
       </Box>
   );

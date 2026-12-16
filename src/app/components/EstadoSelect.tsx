@@ -19,7 +19,7 @@ export default function EstadoSelect({ value, onChange, disabled }: Props) {
     <FormControl fullWidth>
       <InputLabel>Estado</InputLabel>
       <Select
-        value={value}
+        value={estadosOptions.some((opt) => opt.value === value) ? value : ""}
         onChange={(e) => onChange(Number(e.target.value) as EstadoTarea)}
         label="Estado"
 

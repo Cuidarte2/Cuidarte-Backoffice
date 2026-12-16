@@ -19,21 +19,20 @@ export default function ClienteSelect({ value, label, onChange, disabled }: Prop
     const { getClienteByTexto, getClienteById, setClienteHook } = useClientes();
     const debouncedInput = useDebounce(inputValue, 500);
     useEffect(() => {
-        if (value == null) {
+        if (value == null || value === 0) {
             setClienteSeleccionado(null);
             setInputValue('');
+            setClientesOptions([]);
             return;
         }
 
         let active = true;
         (async () => {
-            if(value != 0){
             const cliente = await getClienteById(value);
             if (!active || !cliente || Array.isArray(cliente)) return;
 
             setClienteSeleccionado(cliente);
             setInputValue(`${cliente.nombre} ${cliente.apellido}`);
-            }
         })();
         return () => { active = false; };
     }, [value, getClienteById]);

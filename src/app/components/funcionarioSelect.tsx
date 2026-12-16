@@ -25,7 +25,7 @@ export default function FuncionarioSelect({ value, onChange, disabled }: Props) 
         <FormControl fullWidth>
             <InputLabel>Funcionario</InputLabel>
             <Select
-                value={value ?? ""}
+                value={usuarios.some((usuario) => usuario.id === value) ? value : ""}
                 label="Funcionario"
                 onChange={(e) => {
                     const id = Number(e.target.value);
