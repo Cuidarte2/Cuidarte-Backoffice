@@ -212,7 +212,7 @@ const useEmpresas = create<StoreEmpresaState>((set) => ({
           if (empresa.id !== empresaId) return empresa;
 
           const planes = [
-            ...(empresa.TipoPlanes ?? []).filter(
+            ...(empresa.tipoPlanes ?? []).filter(
               (tipoPlan) => tipoPlan.id !== plan.id
             ),
             plan,
@@ -272,7 +272,7 @@ const useEmpresas = create<StoreEmpresaState>((set) => ({
         empresas: state.empresas.map((empresa) => {
           if (empresa.id !== empresaId) return empresa;
 
-          const planes = (empresa.TipoPlanes ?? []).filter(
+          const planes = (empresa.tipoPlanes ?? []).filter(
             (tipoPlan) => tipoPlan.id !== planId
           );
           const tipoPlanIds = planes
@@ -281,7 +281,7 @@ const useEmpresas = create<StoreEmpresaState>((set) => ({
 
           return {
             ...empresa,
-            TipoPlanes: planes,
+            tipoPlanes: planes,
             Planes: planes,
             Plan: planes[0],
             tipoPlanId: planes[0]?.id,

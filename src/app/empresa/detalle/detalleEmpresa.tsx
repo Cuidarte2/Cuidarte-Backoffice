@@ -24,8 +24,8 @@ export default function EmpresaDetalle({ empresa, onVolver }: Props) {
     ...empresa,
     tipoPlanIds: empresa.tipoPlanIds?.length
       ? empresa.tipoPlanIds
-      : empresa.TipoPlanes?.length
-        ? empresa.TipoPlanes
+      : empresa.tipoPlanes?.length
+        ? empresa.tipoPlanes
             .map((plan) => plan.id)
             .filter((id): id is number => id !== undefined)
         : empresa.tipoPlanId
@@ -61,14 +61,13 @@ export default function EmpresaDetalle({ empresa, onVolver }: Props) {
     fetchData();
   }, [empresa.suscripcion?.id, fetchMensualidad]);
 
-
   const handleGuardar = async () => {
     try {
       const planesActuales = formData.tipoPlanIds ?? [];
       const planesOriginales = empresa.tipoPlanIds?.length
         ? empresa.tipoPlanIds
-        : empresa.TipoPlanes?.length
-          ? empresa.TipoPlanes
+        : empresa.tipoPlanes?.length
+          ? empresa.tipoPlanes
               .map((plan) => plan.id)
               .filter((id): id is number => id !== undefined)
           : empresa.tipoPlanId
@@ -85,7 +84,7 @@ export default function EmpresaDetalle({ empresa, onVolver }: Props) {
         id: empresa.id,
         nombre: formData.nombre,
         telefonoContacto: formData.telefonoContacto,
-        TipoPlanes: tiposPlanes.filter((plan) =>
+        tipoPlanes: tiposPlanes.filter((plan) =>
           planesOriginales.includes(plan.id ?? -1)
         ),
       });
@@ -101,6 +100,7 @@ export default function EmpresaDetalle({ empresa, onVolver }: Props) {
       return;
     }
   };
+ console.log(formData);
 
   const onEliminar = async (id: number) => {
     try {
@@ -187,7 +187,7 @@ export default function EmpresaDetalle({ empresa, onVolver }: Props) {
                 ...formData,
                 Plan: planes[0],
                 Planes: planes,
-                TipoPlanes: planes,
+                tipoPlanes: planes,
                 tipoPlanId: planes[0]?.id,
                 tipoPlanIds: planes
                   .map((plan) => plan.id)

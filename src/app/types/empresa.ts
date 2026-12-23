@@ -7,7 +7,7 @@ export interface Empresa {
   telefonoContacto?:string
   tipoPlanId?: number;
   tipoPlanIds?: number[];
-  TipoPlanes?: TipoPlan[];
+  tipoPlanes?: TipoPlan[];
   suscripcion?: Suscripcion;
   Plan?: TipoPlan;
   Planes?: TipoPlan[];

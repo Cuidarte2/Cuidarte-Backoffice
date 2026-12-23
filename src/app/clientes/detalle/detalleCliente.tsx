@@ -149,7 +149,6 @@ export default function ClienteDetalle({ cliente, onVolver }: Props) {
       />
     );
   }
-console.log('formData.suscripcion?.fechaFinMensualidad:', formData.suscripcion);
   return (
     <Paper sx={{ width: '100%', minHeight: '100vh', p: 4 }} elevation={3}>
       <Snackbar open={open} autoHideDuration={6000} onClose={handleClose}>

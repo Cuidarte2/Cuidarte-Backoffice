@@ -110,7 +110,6 @@ export default function ClienteForm() {
     if (!hasErrors) {
       try {
         form.fecha = new Date();
-        console.log("Submitting form:", form);
         await addCliente(form);
         setApiError(null);
 

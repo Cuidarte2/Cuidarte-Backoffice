@@ -1,13 +1,15 @@
 "use client";
 import { create } from "zustand";
-import { TipoPlan } from "../types/tipoPlan";
+import { PlanDestino, TipoPlan } from "../types/tipoPlan";
 import { getTokenFromStorage } from "../utils/auth";
 
 interface StoreTipoPlanState {
   tiposPlanes: TipoPlan[];
+  tiposPlanesGenericos: TipoPlan[];
   loading: boolean;
   error: string | null;
   fetchTipoPlan: () => Promise<void>;
+  fetchTipoPlanesGenericos: (planDestino: PlanDestino) => Promise<void>;
   add: (TipoPlan: TipoPlan) => void;
   update: (tipoPlan: TipoPlan) => void;
   remove: (id: number) => void;
@@ -16,6 +18,7 @@ interface StoreTipoPlanState {
 
 const useTipoPlan = create<StoreTipoPlanState>((set, get) => ({
   tiposPlanes: [],
+  tiposPlanesGenericos: [], 
   loading: false,
   error: null,
 
@@ -27,6 +30,38 @@ const useTipoPlan = create<StoreTipoPlanState>((set, get) => ({
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_CUIDARTE_API_URL}/TipoPlan/ObtenerTodos`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            "x-api-key": process.env.NEXT_PUBLIC_CUIDARTE_API_KEY || "",
+            Authorization: `Bearer ${token}`,
+          },
+          redirect: "follow",
+        }
+      );
+      if (!response.ok) {
+         const errorData = await response.json();
+        throw new Error(errorData.message || "Error al obtener tipos de plan");
+      }
+
+      const data = await response.json();
+      set({ tiposPlanes: data, loading: false });
+    } catch (err) {
+      set({
+        error: err instanceof Error ? err.message : "Error desconocido",
+        loading: false,
+      });
+    }
+  },
+  fetchTipoPlanesGenericos: async (planDestino : PlanDestino) => {
+    set({ loading: true, error: null });
+    try {
+      const token = getTokenFromStorage();
+      if (!token) throw new Error("Usuario no autenticado");
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_CUIDARTE_API_URL}/TipoPlan/ObtenerTodos?planDestino=${planDestino}`,
         {
           method: "GET",
           headers: {
